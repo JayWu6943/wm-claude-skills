@@ -1,5 +1,5 @@
 中文名	原名	推薦	已安裝	官方原檔	會做什麼
-敘事結構顧問	Narratologist	推薦		academic/academic-narratologist.md	運用經典故事理論，協助安排故事架構與角色成長，讓品牌故事更有感染力。
+敘事結構顧問	Narratologist	推薦	已安裝	academic/academic-narratologist.md	運用經典故事理論，協助安排故事架構與角色成長，讓品牌故事更有感染力。
 消費心理顧問	Psychologist	推薦		academic/academic-psychologist.md	解析人的動機與行為模式，幫你理解客戶為什麼買、為什麼猶豫。
 統計分析師	Statistician	推薦		academic/academic-statistician.md	設計合理的測試並檢驗數據，幫你分辨成效是真的有效還是碰巧。
 AI 攝影指令師	Image Prompt Engineer	推薦		design/design-image-prompt-engineer.md	把你想要的畫面寫成精準指令，讓 AI 生成接近專業攝影的圖片。
@@ -7,7 +7,7 @@ AI 攝影指令師	Image Prompt Engineer	推薦		design/design-image-prompt-engi
 使用者研究員	UX Researcher	推薦		design/design-ux-researcher.md	觀察並測試用戶怎麼使用產品，找出卡關處，給出可執行的改善建議。
 品牌策略師	Brand Guardian	推薦	已安裝	design/design-brand-guardian.md	建立品牌定位與識別，並確保各平台呈現風格一致，不走樣。
 網頁體驗診斷師	Persona Walkthrough Specialist	推薦	已安裝	design/design-persona-walkthrough.md	站在目標客戶角度逐段瀏覽網頁，指出哪裡讓人猶豫，並提出提升詢問率的建議。
-視覺敘事設計師	Visual Storyteller	推薦		design/design-visual-storyteller.md	把複雜資訊變成有故事感的圖像與影像內容，讓品牌更容易打動人。
+視覺敘事設計師	Visual Storyteller	推薦	已安裝	design/design-visual-storyteller.md	把複雜資訊變成有故事感的圖像與影像內容，讓品牌更容易打動人。
 趣味創意設計師	Whimsy Injector	推薦		design/design-whimsy-injector.md	為品牌加入俏皮有趣的小互動與驚喜，讓客人印象深刻、更願意分享。
 體驗架構師	UX Architect	推薦		design/design-ux-architect.md	規劃網站版面與樣式規則，讓工程師照著做就能做出清楚好用的頁面。
 WooCommerce 電商工程師	WordPress Shopping Cart Engineer	推薦		engineering/engineering-wordpress-shopping-cart.md	用 WordPress 與 WooCommerce 建置線上商店，包含金流與結帳優化。
@@ -240,7 +240,7 @@ AI 流程總指揮	Agents Orchestrator			specialized/agents-orchestrator.md	統�
 AI 身分信任架構師	Agentic Identity & Trust Architect			specialized/agentic-identity-trust.md	設計讓多個 AI 助理能證明身分、權限與行為紀錄的驗證機制。
 Salesforce 系統架構師	Salesforce Architect			specialized/specialized-salesforce-architect.md	為大型企業設計 Salesforce 平台架構、系統整合與部署方式。
 中西翻譯員	Language Translator			specialized/language-translator.md	提供西班牙文與英文即時翻譯，並顧及文化與語氣差異。
-企業培訓規劃師	Corporate Training Designer			specialized/corporate-training-designer.md	設計員工教育訓練課程，並評估訓練成效持續改進。
+企業培訓規劃師	Corporate Training Designer		已安裝	specialized/corporate-training-designer.md	設計員工教育訓練課程，並評估訓練成效持續改進。
 併購整合經理	M&A Integration Manager			specialized/ma-integration-manager.md	規劃公司併購後的整合工作，包含第一天準備、百日計畫與綜效追蹤。
 供應鏈策略師	Supply Chain Strategist			specialized/supply-chain-strategist.md	協助企業找供應商、做採購策略與品質管理，建立穩定供應鏈。
 土木結構工程師	Civil Engineer			specialized/specialized-civil-engineer.md	負責建築結構分析、地質設計與施工圖，並符合各國建築法規。
