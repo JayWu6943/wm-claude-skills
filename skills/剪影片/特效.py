@@ -9,12 +9,14 @@
   ],
   "sfx": [
     {"at": 0.0, "name": "impact-bass-1", "volume": 0.35},
-    {"at": 8.2, "name": "whoosh-short", "volume": 0.3}
+    {"at": 8.2, "name": "whoosh-short", "volume": 0.3},
+    {"at": 12.5, "file": "projects/片名/sfx/soft-pop.wav", "volume": 0.3}
   ]
 }
 特效音用 OpenMontage 內建的 21 個音效（Pixabay 授權，商用免費、不用標示來源），名字就是檔名：
 whoosh、whoosh-short、whoosh-cinematic、pop、click、click-soft、ping、chime、notification、sparkle、
 riser、impact-bass-1、impact-bass-2、typing、key-press、glitch-1～3、error。
+內建的不夠用時，可以改用 "file" 指定一個音效檔（例如 Earshot 產生的，商用免費），"name" 和 "file" 二選一。
 
 用法：python 特效.py 剪好的片.mp4 字幕.ass 特效稿.json 成片.mp4 [OpenMontage 資料夾]
 """
@@ -69,7 +71,11 @@ def main(src: str, ass: str, fx_path: str, dst: str, om: str = "/home/user/OpenM
     )
     audio_parts, mix = [], ["[0:a]"]
     for i, s in enumerate(fx.get("sfx", []), start=1):
-        inputs += ["-i", os.path.join(sfx_dir, f"{s['name']}.mp3")]
+        # "file"：自己指定的音效檔（例如 Earshot 產生的）；沒有就用內建音效的名字
+        path = s.get("file") or os.path.join(sfx_dir, f"{s['name']}.mp3")
+        if not os.path.isfile(path):
+            sys.exit(f"找不到特效音：{path}")
+        inputs += ["-i", path]
         ms = int(float(s["at"]) * 1000)
         audio_parts.append(f"[{i}:a]adelay={ms}|{ms},volume={s.get('volume', 0.3)}[s{i}]")
         mix.append(f"[s{i}]")

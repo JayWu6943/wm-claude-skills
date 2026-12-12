@@ -41,8 +41,14 @@ description: 短影片自動剪輯工作流：總監把自己拍好的影片丟�
    - 聽打和簡轉繁：`.venv/bin/python -m pip install faster-whisper opencc-python-reimplemented`
    - 字幕字體（思源黑體粗體）：放到 `~/.fonts/NotoSansTC-Bold.ttf`，再跑 `fc-cache -f`。
      下載網址從 `curl -s 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@700' -A 'Mozilla/4.0'` 回傳內容裡的 `.ttf` 連結取得。GitHub 上的字體檔這台電腦抓不到，不要用。
-4. 開工前先讀它的 `AGENT_GUIDE.md`、`CLAUDE.md`，還有選到的流程在 `skills/pipelines/<流程>/` 底下的說明，照它的關卡走。
-5. 工具的叫法：`from tools.<類別>.<檔名> import <名稱>`，再呼叫 `.execute({...})`。這支流程會用到：
+4. **聽聲音工具 Earshot**（2026-12-12 總監同意加入，讓 Claude 聽得到成片的聲音）：`earshot --version` 有回應就跳過，沒有才裝。
+   - 只能裝這個檢查過的固定版本，不要拿掉 `@` 後面那串，也不要升級到最新版：
+     `uv tool install --python 3.11 --index-strategy unsafe-best-match --extra-index-url https://download.pytorch.org/whl/cpu "earshot[listen,measure,images] @ git+https://github.com/Leonxlnx/earshot@7a7f7c5c70d4a763a1eca4b3666af7c77e313f97"`
+   - 再跑 `earshot doctor --fetch` 下載兩個聽音模型（約 1.1G，固定版本），最後 `earshot doctor` 看到 `problems: []` 就好了。
+   - 指令在 `~/.local/bin`，找不到就先 `export PATH="$HOME/.local/bin:$PATH"`。
+   - 安裝大約 3～5 分鐘，可以跟 OpenMontage 一起在背景裝。
+5. 開工前先讀它的 `AGENT_GUIDE.md`、`CLAUDE.md`，還有選到的流程在 `skills/pipelines/<流程>/` 底下的說明，照它的關卡走。
+6. 工具的叫法：`from tools.<類別>.<檔名> import <名稱>`，再呼叫 `.execute({...})`。這支流程會用到：
    - `tools.analysis.transcriber` 的 `Transcriber`：聽打
    - `tools.video.silence_cutter` 的 `SilenceCutter`：找停頓
    - `tools.video.auto_reframe` 的 `AutoReframe`：轉直式
@@ -201,7 +207,16 @@ description: 短影片自動剪輯工作流：總監把自己拍好的影片丟�
 8. **輸出：** 用 `特效.py` 一次做完鏡頭放大、字幕、特效音和音量標準化（-14 LUFS）：
    `.venv/bin/python <這個資料夾>/特效.py 聲音處理好.mp4 字幕.ass 特效稿.json 成片.mp4`
    一分鐘的 60 幀影片，大約 3 分鐘輸出完。
-9. **聽一遍成片：** 用聽打工具把成片整支聽打一次，對照剪輯表：
+9. **聲音健檢（Earshot）：** 讓 Claude「聽」成片的聲音，問題先自己修好，不用先問總監：
+   - `earshot measure 成片.mp4`：整支音量要在 -14 LUFS 上下 1 以內，最大音量（true peak）不超過 -1 dBTP。超過就重新輸出。
+   - `earshot timeline 成片.mp4 --video 成片.mp4 --cues "<特效稿裡每個 sfx 的 at 秒數，用逗號隔開>" --out 聲音健檢.json`（約 30 秒）：
+     - **特效音被蓋掉：** 特效音那一點的 `over bed` 低於 6 dB，聽不太到 → 那個音效 `volume` 調高 0.1。
+     - **特效音太搶：** 特效音比旁邊的人聲還大聲，或剛好壓在一句話的第一個字上 → `volume` 調低，或把 `at` 往前或往後挪 0.1～0.2 秒。
+     - **對不準：** cue 的偏移超過 100 毫秒 → 檢查特效稿的秒數有沒有照時間表算。
+     - **轉場沒聲音：** 標成 `NO HIT` 的剪點，是重點轉場的話可以補一個 whoosh；一般剪點不用每個都補，音效太多反而廉價。
+   - 修完重跑一次確認。標籤（例如 whoosh、pop）是模型猜的，只當參考；音量和時間是量出來的，可以相信。
+   - **不要用 `earshot llm`：** 那個功能會把聲音上傳到 Google，總監的影片不外傳。
+10. **聽一遍成片：** 用聽打工具把成片整支聽打一次，對照剪輯表：
    - 引導的人的話有沒有漏剪。
    - 每句開頭的字有沒有被切掉。被切掉的那段，開始時間往前移 0.15 秒左右，再單獨聽打確認沒有切到另一個人，然後重新輸出。
 
@@ -220,6 +235,11 @@ description: 短影片自動剪輯工作流：總監把自己拍好的影片丟�
 - **藏鏡人的話：** 用 `style: "question"`。字是淡粉紅色、沒有底框，放在出鏡字幕的下面（約畫面 76% 高），看起來像有人在畫面外跟他講話。出現時配輕輕的「叮」（ping，音量 0.25）。
 - **特效音：** 段落轉換配「咻」（whoosh-short），開頭或金句配低音重擊（impact-bass-1）。音量 0.3～0.4，不要蓋過人聲。
   - 特效音用 OpenMontage 內建的 21 個音效（Pixabay 授權，商用免費），清單在 `特效.py` 開頭。
+  - **內建的不夠用時**，用 Earshot 現做一個（產生的音效商用免費、不用標示來源，一個大約 2 秒）：
+    `earshot make "a soft pop for a subtitle appearing" -o projects/<片名>/sfx/soft-pop.wav`
+    - 描述用英文寫，越具體越好；它會回報實際做出來的是什麼（例如 `pop/soft`），不像就換個說法再做。
+    - 特效稿裡用 `{"at": 秒數, "file": "projects/<片名>/sfx/soft-pop.wav", "volume": 0.3}`，`file` 和 `name` 二選一。
+    - 一支片的音效風格要一致，不要每個都換新的；同一種用途重複用同一個檔。
 - **畫中畫：** 總監有要才做。
 
 ### 畫面
@@ -265,7 +285,8 @@ description: 短影片自動剪輯工作流：總監把自己拍好的影片丟�
    - 繁體字對不對。
    - 片尾字卡對不對人。
 2. 聽開頭、中間、結尾各 5 秒：人聲清楚、音樂不搶、沒有爆音。
-3. 有問題就修好重新輸出，品管過了才給總監。
+3. 看「聲音健檢」的結果都處理過了（做法在上面製作順序第 9 步）。
+4. 有問題就修好重新輸出，品管過了才給總監。
 
 ## 10. 交片
 
@@ -286,6 +307,7 @@ description: 短影片自動剪輯工作流：總監把自己拍好的影片丟�
    - 建議發布時段（數字是推估的要標出來）
 3. **回報給總監：**
    - 長度和尺寸。
+   - 聲音健檢一句話：整支音量幾 LUFS、修了哪幾個音效（例如「0:12 的咻聲調小了，不會蓋到講話」）。
    - 花了多少錢：外部服務費，加上大約的 Claude 用量。
    - 整理好 TikTok 經營師寫的發文文字，標明是他寫的。
 4. **提醒：**
@@ -297,6 +319,11 @@ description: 短影片自動剪輯工作流：總監把自己拍好的影片丟�
 ## 不要做
 
 - 不從官方以外的地方下載 OpenMontage 或任何「安裝檔」。
+- 不升級 Earshot、不拿掉安裝指令裡的固定版本；要換版本先請總監同意，並重新做一次資安檢查。
+- 不用 `earshot llm`（會把聲音上傳到外部）。
+- 不裝這兩個（2026-12-12 檢查過，不適合薇萌）：
+  - Openverse 音效搜尋外掛 `@pipeworx/mcp-openverse`：不是官方的，搜尋會經過另一家公司的伺服器，素材也常有「不可商用」的授權。要音樂、音效用 Epidemic Sound、內建音效或 Earshot。
+  - MMAudio（看畫面生成音效）：模型授權是「不可商用」，而且要 NVIDIA 顯示卡，這台沒有。
 - 不在總監沒同意的情況下用付費服務，包括 AI 配音、AI 生畫面、會扣額度的音樂下載。
 - 不把總監的原片、成片、OpenMontage 的專案檔上傳到官網的 GitHub。影片只交付給總監。
 - 不替總監發布到任何平台。
